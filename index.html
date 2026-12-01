@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BitUnblocked</title>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-dark: #070709;
+            --card-bg: rgba(20, 14, 16, 0.88);
+            --primary: #ef4444;
+            --dark-accent: #991b1b;
+            --glow: rgba(239, 68, 68, 0.45);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --link-blue: #3b82f6;
+            --link-blue-hover: #60a5fa;
+            --anim-speed: 0.25s;
+            --anim-curve: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-dark);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Background Effects Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            background: radial-gradient(circle at 50% 100%, #1a0505 0%, #070709 75%);
+            transition: background 0.4s ease;
+        }
+
+        /* Initial Preloader */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background-color: #050507;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        #loader.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .flame-spinner {
+            width: 64px;
+            height: 64px;
+            border: 4px solid rgba(255, 255, 255, 0.12);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            box-shadow: 0 0 25px var(--glow);
+            margin-bottom: 20px;
+        }
+
+        .loader-text {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(90deg, #fff, var(--primary), #fff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shine 2s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes shine { to { background-position: 200% center; } }
+
+        /* Link Delay Loader (2 to 5 seconds) */
+        #link-loader {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 7, 0.94);
+            backdrop-filter: blur(10px);
+            z-index: 9000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        #link-loader.active {
+            display: flex;
+        }
+
+        .link-loader-box {
+            background: var(--card-bg);
+            border: 1px solid var(--primary);
+            border-radius: 16px;
+            padding: 40px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 0 40px var(--glow);
+        }
+
+        /* First-Time Name Gate */
+        #name-gate {
+            position: fixed;
+            inset: 0;
+            background: rgba(5, 5, 7, 0.96);
+            backdrop-filter: blur(12px);
+            z-index: 5000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        #name-gate.active {
+            display: flex;
+        }
+
+        .gate-card {
+            background: #120d0e;
+            border: 1px solid var(--primary);
+            border-radius: 16px;
+            padding: 35px 30px;
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 0 40px var(--glow);
+        }
+
+        .gate-card h2 {
+            margin: 15px 0 8px;
+            font-size: 1.6rem;
+        }
+
+        .gate-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 22px;
+        }
+
+        .gate-input {
+            width: 100%;
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #1a1214;
+            color: #fff;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            outline: none;
+            text-align: center;
+        }
+
+        /* Navigation Bar */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 36px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(10, 8, 10, 0.8);
+            backdrop-filter: blur(10px);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--text-main);
+            text-shadow: 0 0 15px var(--glow);
+        }
+
+        .brand i {
+            color: var(--primary);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .community-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, var(--primary), var(--dark-accent));
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 15px var(--glow);
+            transition: transform var(--anim-speed) var(--anim-curve), box-shadow var(--anim-speed) var(--anim-curve);
+        }
+
+        .community-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px var(--glow);
+        }
+
+        .settings-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--anim-speed) var(--anim-curve);
+        }
+
+        .settings-btn:hover {
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        /* Header & Search */
+        header {
+            text-align: center;
+            padding: 40px 20px 20px;
+        }
+
+        .welcome-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: var(--text-main);
+            padding: 8px 18px;
+            border-radius: 999px;
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 16px;
+        }
+
+        header h1 {
+            font-size: 2.6rem;
+            font-weight: 900;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        header h1 span {
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--glow);
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin-bottom: 24px;
+        }
+
+        .search-box {
+            display: flex;
+            justify-content: center;
+            max-width: 550px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .search-box input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 15px;
+            color: var(--text-main);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .search-box button {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        /* Pinned Sites */
+        .pinned-section {
+            max-width: 1100px;
+            width: 100%;
+            margin: 25px auto 0;
+            padding: 0 40px;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-bottom: 14px;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .pinned-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .pinned-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 9px 14px;
+            border-radius: 10px;
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all var(--anim-speed) var(--anim-curve);
+            cursor: pointer;
+        }
+
+        .pinned-item:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px var(--glow);
+        }
+
+        .remove-pin {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            margin-left: 4px;
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .remove-pin:hover {
+            color: var(--primary);
+        }
+
+        .add-pin-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px dashed var(--primary);
+            color: var(--primary);
+            cursor: pointer;
+            transition: all var(--anim-speed) var(--anim-curve);
+        }
+
+        .add-pin-btn:hover {
+            background: var(--primary);
+            color: #fff;
+            transform: scale(1.05);
+        }
+
+        /* Main Grid */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            padding: 25px 40px 60px;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 14px;
+            padding: 24px 20px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+            transition: transform var(--anim-speed) var(--anim-curve), border-color var(--anim-speed), box-shadow var(--anim-speed);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px var(--glow);
+        }
+
+        .icon-wrapper {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            flex: 1;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            width: 100%;
+            padding: 10px 16px;
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all var(--anim-speed) var(--anim-curve);
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: #fff;
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #120d0e;
+            border: 1px solid var(--primary);
+            border-radius: 16px;
+            max-width: 600px;
+            width: 100%;
+            padding: 26px;
+            box-shadow: 0 0 40px var(--glow);
+            position: relative;
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 12px;
+        }
+
+        .modal-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.35rem;
+        }
+
+        .close-modal {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .close-modal:hover {
+            color: var(--text-main);
+        }
+
+        /* Tabs */
+        .tabs-bar {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 18px;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 5px;
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 8px 10px;
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.82rem;
+            border-radius: 7px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Game Links & View Counter */
+        .game-links-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .game-links-list li {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 12px 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .game-item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .blue-link {
+            color: var(--link-blue);
+            font-weight: 700;
+            text-decoration: underline;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+        }
+
+        .blue-link:hover {
+            color: var(--link-blue-hover);
+        }
+
+        .view-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.78rem;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .game-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* Tools */
+        .tool-panel {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 15px;
+        }
+
+        .tool-panel h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 1rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .tool-textarea {
+            width: 100%;
+            height: 80px;
+            background: #1a1214;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: var(--text-main);
+            padding: 10px;
+            font-size: 0.9rem;
+            outline: none;
+            resize: vertical;
+        }
+
+        .calc-display {
+            width: 100%;
+            background: #1a1214;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            color: #fff;
+            padding: 12px;
+            font-size: 1.2rem;
+            text-align: right;
+            margin-bottom: 10px;
+            font-family: monospace;
+        }
+
+        .calc-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 8px;
+        }
+
+        .calc-btn {
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            border-radius: 6px;
+            color: var(--text-main);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .calc-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 35px 15px;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            border: 1px dashed rgba(255, 255, 255, 0.12);
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: #1c1517;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        /* Cookie Banner */
+        #cookie-banner {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 750px;
+            background: rgba(18, 13, 14, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 16px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 15px;
+            z-index: 900;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        .cookie-text {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .cookie-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .cookie-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border: none;
+        }
+
+        .cookie-accept {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .cookie-decline {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            background: rgba(7, 7, 9, 0.85);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Initial Loader -->
+    <div id="loader">
+        <div class="flame-spinner"></div>
+        <div class="loader-text">BITUNBLOCKED</div>
+    </div>
+
+    <!-- Link Delay Loader (2 to 5 seconds) -->
+    <div id="link-loader">
+        <div class="link-loader-box">
+            <div class="flame-spinner" style="margin: 0 auto 20px auto;"></div>
+            <h3 style="margin-bottom: 8px;" id="loading-url-title">Loading site... :3</h3>
+            <p style="color: var(--text-muted); font-size: 0.9rem;" data-i18n="tunnelDesc">Establishing secure tunnel connection...</p>
+        </div>
+    </div>
+
+    <!-- First-Time Name Gate -->
+    <div id="name-gate">
+        <div class="gate-card">
+            <i data-lucide="flame" size="42" style="color: var(--primary)"></i>
+            <h2 data-i18n="gateTitle">Welcome to BitUnblocked</h2>
+            <p data-i18n="gateSubtitle">Before entering, what should we call you?</p>
+            <form onsubmit="saveInitialName(event)">
+                <input type="text" id="initial-name-input" class="gate-input" placeholder="Enter your name or nickname..." required maxlength="25">
+                <button type="submit" class="btn btn-primary" data-i18n="gateBtn">Enter Portal</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Update / Patch Notes Modal -->
+    <div class="modal-overlay" id="patch-modal">
+        <div class="modal-box" style="text-align: center;">
+            <i data-lucide="sparkles" size="40" style="color: var(--primary); margin-bottom: 12px;"></i>
+            <h2 id="patch-title" style="margin-bottom: 12px;">Hello! :3</h2>
+            <p id="patch-text" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 24px; line-height: 1.5;" data-i18n="patchBody">
+                Our site updated to v3.0! Enjoy the apps and games :3
+            </p>
+            <button class="btn btn-primary" onclick="closePatchModal()" style="width: 100%;">Ok</button>
+        </div>
+    </div>
+
+    <!-- Background Effects Canvas -->
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav>
+        <div class="brand">
+            <i data-lucide="flame"></i>
+            <span>BitUnblocked</span>
+        </div>
+        <div class="nav-actions">
+            <button class="community-btn" onclick="playClickSound(); openModal('community-modal')">
+                <i data-lucide="gamepad-2"></i>
+                <span data-i18n="communityBtn">Community Room</span>
+            </button>
+            <button class="settings-btn" onclick="playClickSound(); openModal('settings-modal')">
+                <i data-lucide="settings" size="18"></i>
+                <span data-i18n="settingsBtn">Settings</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Header & Search -->
+    <header>
+        <div class="welcome-badge" id="welcome-message">Welcome! :3</div>
+        <h1>BitUnblocked <span>Portal</span></h1>
+        <p data-i18n="subtitle">Search the web or access your favorite tools in the same tab.</p>
+        
+        <form action="https://www.google.com/search" method="get" class="search-box" onsubmit="handleSearchSubmit(event)">
+            <input type="text" name="q" id="search-input" placeholder="Search on Google..." required>
+            <button type="submit" onclick="playClickSound()">
+                <i data-lucide="search" size="18"></i>
+                <span data-i18n="searchBtn">Search</span>
+            </button>
+        </form>
+    </header>
+
+    <!-- Pinned Sites -->
+    <section class="pinned-section">
+        <div class="section-title">
+            <i data-lucide="pin" size="18"></i>
+            <span data-i18n="pinnedTitle">Pinned Sites</span>
+        </div>
+        <div class="pinned-list" id="pinned-list"></div>
+    </section>
+
+    <!-- Main Grid -->
+    <main class="grid-container">
+        <div class="card">
+            <div class="icon-wrapper"><i data-lucide="bot"></i></div>
+            <h3>ChatGPT</h3>
+            <p data-i18n="descChatgpt">OpenAI conversational assistant for ideas and coding.</p>
+            <button class="btn" onclick="loadSiteWithDelay('https://chatgpt.com', 'ChatGPT')">
+                <span data-i18n="openSite">Open Site</span>
+                <i data-lucide="arrow-right" size="16"></i>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="icon-wrapper"><i data-lucide="sparkles"></i></div>
+            <h3>Google Gemini</h3>
+            <p data-i18n="descGemini">Multimodal artificial intelligence by Google.</p>
+            <button class="btn" onclick="loadSiteWithDelay('https://gemini.google.com', 'Google Gemini')">
+                <span data-i18n="openSite">Open Site</span>
+                <i data-lucide="arrow-right" size="16"></i>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="icon-wrapper"><i data-lucide="brain-circuit"></i></div>
+            <h3>Claude</h3>
+            <p data-i18n="descClaude">AI focused on reasoning, writing, and programming.</p>
+            <button class="btn" onclick="loadSiteWithDelay('https://claude.ai', 'Claude')">
+                <span data-i18n="openSite">Open Site</span>
+                <i data-lucide="arrow-right" size="16"></i>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="icon-wrapper"><i data-lucide="zap"></i></div>
+            <h3>Grok</h3>
+            <p data-i18n="descGrok">Artificial intelligence model developed by xAI.</p>
+            <button class="btn" onclick="loadSiteWithDelay('https://grok.com', 'Grok')">
+                <span data-i18n="openSite">Open Site</span>
+                <i data-lucide="arrow-right" size="16"></i>
+            </button>
+        </div>
+
+        <div class="card">
+            <div class="icon-wrapper"><i data-lucide="play-circle"></i></div>
+            <h3>YouTube</h3>
+            <p data-i18n="descYoutube">Watch videos, music, livestreams, and tutorials.</p>
+            <button class="btn" onclick="loadSiteWithDelay('https://www.youtube.com', 'YouTube')">
+                <span data-i18n="openSite">Open Site</span>
+                <i data-lucide="arrow-right" size="16"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal: Add Pinned Site -->
+    <div class="modal-overlay" id="pin-modal" onclick="closeOnOutside(event, 'pin-modal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>
+                    <i data-lucide="plus-circle" style="color: var(--primary)"></i>
+                    <span data-i18n="pinModalTitle">Pin New Site</span>
+                </h2>
+                <button class="close-modal" onclick="closeModal('pin-modal')"><i data-lucide="x"></i></button>
+            </div>
+            <form onsubmit="addPinnedSite(event)">
+                <div class="form-group">
+                    <label data-i18n="pinNameLabel">Site Name (optional)</label>
+                    <input type="text" id="pin-name" placeholder="Ex: My Favorite Site...">
+                </div>
+                <div class="form-group">
+                    <label data-i18n="pinUrlLabel">Site URL *</label>
+                    <input type="text" id="pin-url" placeholder="Ex: https://example.com" required>
+                </div>
+                <button type="submit" class="btn btn-primary" onclick="playClickSound()" data-i18n="savePinBtn">Save to Pinned Sites</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Community Room -->
+    <div class="modal-overlay" id="community-modal" onclick="closeOnOutside(event, 'community-modal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>
+                    <i data-lucide="gamepad-2" style="color: var(--primary)"></i>
+                    <span data-i18n="communityBtn">Community Room</span>
+                </h2>
+                <button class="close-modal" onclick="closeModal('community-modal')"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="tabs-bar">
+                <button class="tab-btn active" onclick="playClickSound(); switchTab('community', 'tab-links', this)">
+                    <i data-lucide="link" size="15"></i> <span data-i18n="tabGames">Games</span>
+                </button>
+                <button class="tab-btn" onclick="playClickSound(); switchTab('community', 'tab-downloads', this)">
+                    <i data-lucide="download" size="15"></i> <span data-i18n="tabDownloads">Downloads</span>
+                </button>
+                <button class="tab-btn" onclick="playClickSound(); switchTab('community', 'tab-tools', this)">
+                    <i data-lucide="wrench" size="15"></i> <span data-i18n="tabTools">Tools</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Games with Visitor/Click Counter -->
+            <div id="tab-links" class="tab-content active">
+                <p style="color: var(--text-muted); font-size: 0.88rem; margin-bottom: 12px;" data-i18n="gamesHint">
+                    Click the links below to launch games directly in this tab:
+                </p>
+                <ul class="game-links-list" id="game-links-container">
+                    <!-- Rendered dynamically with click counters -->
+                </ul>
+            </div>
+
+            <!-- Tab 2: Downloads -->
+            <div id="tab-downloads" class="tab-content">
+                <div class="empty-state">
+                    <i data-lucide="package-x" size="36" style="color: var(--primary); margin-bottom: 10px;"></i>
+                    <h3 style="color: var(--text-main); margin-bottom: 6px;" data-i18n="noAppsTitle">No Apps Available</h3>
+                    <p style="font-size: 0.9rem;" data-i18n="noAppsDesc">There are no apps available for download at the moment. Check back later!</p>
+                </div>
+            </div>
+
+            <!-- Tab 3: Tools -->
+            <div id="tab-tools" class="tab-content">
+                <!-- Quick Notepad -->
+                <div class="tool-panel">
+                    <h4><i data-lucide="file-text" size="18"></i> <span data-i18n="toolNotepad">Quick Notepad (Auto-Save)</span></h4>
+                    <textarea id="quick-notepad" class="tool-textarea" placeholder="Type your notes here..." oninput="saveNotepad()"></textarea>
+                </div>
+
+                <!-- Calculator -->
+                <div class="tool-panel">
+                    <h4><i data-lucide="calculator" size="18"></i> <span data-i18n="toolCalc">Calculator</span></h4>
+                    <div class="calc-display" id="calc-screen">0</div>
+                    <div class="calc-grid">
+                        <button class="calc-btn" onclick="calcAppend('7')">7</button>
+                        <button class="calc-btn" onclick="calcAppend('8')">8</button>
+                        <button class="calc-btn" onclick="calcAppend('9')">9</button>
+                        <button class="calc-btn" onclick="calcAppend('/')" style="color:var(--primary)">/</button>
+                        <button class="calc-btn" onclick="calcAppend('4')">4</button>
+                        <button class="calc-btn" onclick="calcAppend('5')">5</button>
+                        <button class="calc-btn" onclick="calcAppend('6')">6</button>
+                        <button class="calc-btn" onclick="calcAppend('*')" style="color:var(--primary)">*</button>
+                        <button class="calc-btn" onclick="calcAppend('1')">1</button>
+                        <button class="calc-btn" onclick="calcAppend('2')">2</button>
+                        <button class="calc-btn" onclick="calcAppend('3')">3</button>
+                        <button class="calc-btn" onclick="calcAppend('-')" style="color:var(--primary)">-</button>
+                        <button class="calc-btn" onclick="calcAppend('0')">0</button>
+                        <button class="calc-btn" onclick="calcClear()">C</button>
+                        <button class="calc-btn" onclick="calcCompute()" style="background:var(--primary); color:#fff">=</button>
+                        <button class="calc-btn" onclick="calcAppend('+')" style="color:var(--primary)">+</button>
+                    </div>
+                </div>
+
+                <!-- Stopwatch -->
+                <div class="tool-panel">
+                    <h4><i data-lucide="timer" size="18"></i> <span data-i18n="toolStopwatch">Stopwatch</span></h4>
+                    <div style="font-size: 1.5rem; font-family: monospace; text-align: center; margin-bottom: 10px;" id="stopwatch-display">00:00:00</div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="btn btn-primary" onclick="startStopwatch()" data-i18n="swStart">Start</button>
+                        <button class="btn" onclick="pauseStopwatch()" data-i18n="swPause">Pause</button>
+                        <button class="btn" onclick="resetStopwatch()" data-i18n="swReset">Reset</button>
+                    </div>
+                </div>
+
+                <!-- Morse Code -->
+                <div class="tool-panel">
+                    <h4><i data-lucide="radio" size="18"></i> <span data-i18n="toolMorse">Morse Code Converter</span></h4>
+                    <input type="text" class="gate-input" id="morse-input" placeholder="Type text to convert..." oninput="convertMorse()" style="margin-bottom: 8px;">
+                    <div id="morse-output" style="background:#1a1214; padding:8px; border-radius:6px; font-family:monospace; font-size:0.9rem; word-break:break-all; min-height:36px; color:var(--primary)">- . - . - .</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Settings -->
+    <div class="modal-overlay" id="settings-modal" onclick="closeOnOutside(event, 'settings-modal')">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h2>
+                    <i data-lucide="settings" style="color: var(--primary)"></i>
+                    <span data-i18n="settingsBtn">Settings</span>
+                </h2>
+                <button class="close-modal" onclick="closeModal('settings-modal')"><i data-lucide="x"></i></button>
+            </div>
+
+            <div class="tabs-bar">
+                <button class="tab-btn active" onclick="playClickSound(); switchTab('settings', 'set-personalize', this)">
+                    <i data-lucide="palette" size="15"></i> <span data-i18n="tabPersonalize">Personalize</span>
+                </button>
+                <button class="tab-btn" onclick="playClickSound(); switchTab('settings', 'set-login', this)">
+                    <i data-lucide="user-check" size="15"></i> <span data-i18n="tabAccount">Account</span>
+                </button>
+                <button class="tab-btn" onclick="playClickSound(); switchTab('settings', 'set-credits', this)">
+                    <i data-lucide="info" size="15"></i> <span data-i18n="tabCredits">Credits</span>
+                </button>
+            </div>
+
+            <!-- Tab: Personalize -->
+            <div id="set-personalize" class="tab-content active">
+                <div class="form-group">
+                    <label data-i18n="lblLang">Language / Idioma</label>
+                    <select id="lang-select" onchange="changeLanguage(this.value)">
+                        <option value="en">English (Default)</option>
+                        <option value="pt">Português (Brasil)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="lblBgEffect">Background Effect / Wallpaper</label>
+                    <select id="bg-effect-select" onchange="changeBgEffect(this.value)">
+                        <option value="fire">Fire Embers (Default)</option>
+                        <option value="galaxy">Galaxy & Stars</option>
+                        <option value="water">Water Bubbles</option>
+                        <option value="none">Empty / Solid Dark</option>
+                        <option value="custom">Custom Image (Windows Pictures)</option>
+                    </select>
+                </div>
+
+                <!-- File picker for Windows Pictures folder -->
+                <div class="form-group" id="custom-bg-group" style="display: none;">
+                    <label data-i18n="lblUploadImg">Choose an image from your computer:</label>
+                    <input type="file" id="bg-file-input" accept="image/*" onchange="handleCustomBgUpload(event)">
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="lblTheme">Accent Color Theme</label>
+                    <select id="theme-select" onchange="changeTheme(this.value)">
+                        <option value="red">Red & Black (Default)</option>
+                        <option value="purple">Purple & Black</option>
+                        <option value="blue">Blue & Black</option>
+                        <option value="pink">Pink & Black</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="lblTextColor">Main Text Color</label>
+                    <select id="text-color-select" onchange="changeTextColor(this.value)">
+                        <option value="white">White (Default)</option>
+                        <option value="black">Black</option>
+                        <option value="purple">Purple</option>
+                        <option value="pink">Pink</option>
+                        <option value="red">Red</option>
+                        <option value="blue">Blue</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="lblAnim">UI Animation Style</label>
+                    <select id="anim-select" onchange="changeAnimationStyle(this.value)">
+                        <option value="smooth">Smooth (Default)</option>
+                        <option value="bouncy">Bouncy / Spring</option>
+                        <option value="none">Instant / No Animations</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label data-i18n="lblSound">Button Click Sound</label>
+                    <select id="sound-select" onchange="changeSoundStyle(this.value)">
+                        <option value="laser">Sci-Fi Laser (Default)</option>
+                        <option value="pop">Soft Bubble Pop</option>
+                        <option value="retro">8-Bit Arcade Beep</option>
+                        <option value="mute">Muted / Off</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Tab: Account / Login -->
+            <div id="set-login" class="tab-content">
+                <div style="margin-bottom: 16px; padding: 12px; background: rgba(255,255,255,0.04); border-radius: 10px;">
+                    <p style="font-size: 0.85rem; color: var(--text-muted);" data-i18n="loggedAs">Currently signed in as:</p>
+                    <p style="font-size: 1.1rem; font-weight: 700; color: var(--text-main); margin-top: 2px;" id="current-user-display">Guest</p>
+                </div>
+                <form onsubmit="handleLogin(event)">
+                    <div class="form-group">
+                        <label data-i18n="lblUser">Username / Display Name</label>
+                        <input type="text" id="login-username" placeholder="Enter username..." required>
+                    </div>
+                    <div class="form-group">
+                        <label data-i18n="lblPass">Password</label>
+                        <input type="password" id="login-password" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" onclick="playClickSound()" style="margin-bottom: 10px;" data-i18n="btnUpdateAcc">Sign In / Update Account</button>
+                </form>
+                <button type="button" class="btn" onclick="playClickSound(); logoutUser()" data-i18n="btnLogout">Sign Out (Reset Name)</button>
+            </div>
+
+            <!-- Tab: Credits -->
+            <div id="set-credits" class="tab-content">
+                <div style="line-height: 1.6; font-size: 0.92rem;">
+                    <h3 style="color: var(--text-main); margin-bottom: 8px;">BitUnblocked Portal</h3>
+                    <p style="margin-bottom: 10px; color: var(--text-muted);" data-i18n="creditsDesc">
+                        Created to centralize search, AI tools, utilities, and web games in one fast and customizable hub.
+                    </p>
+                    <ul style="list-style: none; color: var(--text-muted); font-size: 0.85rem;">
+                        <li>• <strong>Design & UI:</strong> Customizable Themes & Canvas FX</li>
+                        <li>• <strong>Icons:</strong> Lucide Icons</li>
+                        <li>• <strong>Version:</strong> 3.0 (2026)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cookie Banner -->
+    <div id="cookie-banner">
+        <div class="cookie-text">
+            <i data-lucide="cookie" size="24" style="color: var(--primary); flex-shrink: 0;"></i>
+            <span data-i18n="cookieMsg"><strong>Cookie Notice:</strong> BitUnblocked saves your name, themes, and pinned sites locally in your browser.</span>
+        </div>
+        <div class="cookie-actions">
+            <button class="cookie-btn cookie-decline" onclick="dismissCookies()" data-i18n="cookieDecline">Decline</button>
+            <button class="cookie-btn cookie-accept" onclick="dismissCookies()" data-i18n="cookieAccept">Accept All</button>
+        </div>
+    </div>
+
+    <footer>
+        <p>BitUnblocked &copy; 2026 — All rights reserved</p>
+    </footer>
+
+    <script>
+        lucide.createIcons();
+
+        // Game Links Data (With Vice City URL fixed)
+        const communityGames = [
+            { id: 'vicecity', name: 'Vice City', url: 'https://quenq.com/apps/vice-city/', descEn: 'Classic open-world action right in your browser.', descPt: 'Ação clássica em mundo aberto direto no navegador.' },
+            { id: 'playcs', name: 'Play-CS.com', url: 'https://play-cs.com', descEn: 'Classic Counter-Strike playable directly in the browser.', descPt: 'Counter-Strike clássico jogável direto no navegador.' },
+            { id: 'territorial', name: 'Territorial.io', url: 'https://www.territorial.io/', descEn: 'Multiplayer real-time strategy and territory conquest.', descPt: 'Jogo multiplayer de estratégia e conquista de territórios.' },
+            { id: 'warshift', name: 'WarShift', url: 'https://linckers70-gif.github.io/WarSihift/#play', descEn: 'Fast-paced browser combat and action game.', descPt: 'Jogo de ação e combate direto no navegador.' },
+            { id: 'poki', name: 'Poki Games Online', url: 'https://poki.com/br', descEn: 'Hundreds of free browser mini-games.', descPt: 'Centenas de minijogos gratuitos de navegador.' },
+            { id: 'crazygames', name: 'CrazyGames', url: 'https://www.crazygames.com', descEn: '3D, racing, action, and multiplayer browser games.', descPt: 'Jogos 3D, corrida, ação e multiplayer gratuitos.' }
+        ];
+
+        // Translations Dictionary
+        const i18n = {
+            en: {
+                welcome: "Welcome",
+                communityBtn: "Community Room",
+                settingsBtn: "Settings",
+                subtitle: "Search the web or access your favorite tools in the same tab.",
+                searchBtn: "Search",
+                pinnedTitle: "Pinned Sites",
+                openSite: "Open Site",
+                descChatgpt: "OpenAI conversational assistant for ideas and coding.",
+                descGemini: "Multimodal artificial intelligence by Google.",
+                descClaude: "AI focused on reasoning, writing, and programming.",
+                descGrok: "Artificial intelligence model developed by xAI.",
+                descYoutube: "Watch videos, music, livestreams, and tutorials.",
+                tabGames: "Games",
+                tabDownloads: "Downloads",
+                tabTools: "Tools",
+                gamesHint: "Click the links below to launch games directly in this tab:",
+                noAppsTitle: "No Apps Available",
+                noAppsDesc: "There are no apps available for download at the moment. Check back later!",
+                toolNotepad: "Quick Notepad (Auto-Save)",
+                toolCalc: "Calculator",
+                toolStopwatch: "Stopwatch",
+                swStart: "Start",
+                swPause: "Pause",
+                swReset: "Reset",
+                toolMorse: "Morse Code Converter",
+                tabPersonalize: "Personalize",
+                tabAccount: "Account",
+                tabCredits: "Credits",
+                lblLang: "Language / Idioma",
+                lblBgEffect: "Background Effect / Wallpaper",
+                lblUploadImg: "Choose an image from your computer:",
+                lblTheme: "Accent Color Theme",
+                lblTextColor: "Main Text Color",
+                lblAnim: "UI Animation Style",
+                lblSound: "Button Click Sound",
+                cookieMsg: "Cookie Notice: BitUnblocked saves your name, themes, and pinned sites locally in your browser.",
+                cookieDecline: "Decline",
+                cookieAccept: "Accept All",
+                visits: "visits"
+            },
+            pt: {
+                welcome: "Bem-vindo",
+                communityBtn: "Sala da Comunidade",
+                settingsBtn: "Configurações",
+                subtitle: "Pesquise na web ou acesse suas ferramentas favoritas na mesma aba.",
+                searchBtn: "Buscar",
+                pinnedTitle: "Sites Fixados",
+                openSite: "Abrir Site",
+                descChatgpt: "Assistente conversacional da OpenAI para ideias e códigos.",
+                descGemini: "Inteligência artificial multimodal do Google.",
+                descClaude: "IA focada em raciocínio, escrita e programação.",
+                descGrok: "Modelo de inteligência artificial desenvolvido pela xAI.",
+                descYoutube: "Assista a vídeos, músicas, lives e tutoriais.",
+                tabGames: "Jogos",
+                tabDownloads: "Downloads",
+                tabTools: "Ferramentas",
+                gamesHint: "Clique nos links abaixo para abrir os jogos nesta aba:",
+                noAppsTitle: "Nenhum App Disponível",
+                noAppsDesc: "Não há nenhum app disponível para download no momento. Volte mais tarde!",
+                toolNotepad: "Bloco de Notas (Salva Automático)",
+                toolCalc: "Calculadora",
+                toolStopwatch: "Cronômetro",
+                swStart: "Iniciar",
+                swPause: "Pausar",
+                swReset: "Zerar",
+                toolMorse: "Conversor Código Morse",
+                tabPersonalize: "Personalizar",
+                tabAccount: "Conta",
+                tabCredits: "Créditos",
+                lblLang: "Idioma / Language",
+                lblBgEffect: "Efeito de Fundo / Papel de Parede",
+                lblUploadImg: "Escolha uma imagem da pasta Imagens:",
+                lblTheme: "Tema de Cores",
+                lblTextColor: "Cor dos Textos",
+                lblAnim: "Estilo de Animações",
+                lblSound: "Som ao Clicar nos Botões",
+                cookieMsg: "Aviso de Cookies: O BitUnblocked salva seu nome, temas e sites fixados localmente no navegador.",
+                cookieDecline: "Recusar",
+                cookieAccept: "Aceitar Tudo",
+                visits: "acessos"
+            }
+        };
+
+        let currentLang = localStorage.getItem('bitunblocked_lang') || 'en';
+        let currentSound = localStorage.getItem('bitunblocked_sound') || 'laser';
+        let currentBgMode = localStorage.getItem('bitunblocked_bgmode') || 'fire';
+
+        // Customizable Button Sounds
+        function playClickSound() {
+            if (currentSound === 'mute') return;
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                if (currentSound === 'laser') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(920, ctx.currentTime + 0.06);
+                    gain.gain.setValueAtTime(0.05, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.06);
+                } else if (currentSound === 'pop') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(300, ctx.currentTime);
+                    osc.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + 0.04);
+                    gain.gain.setValueAtTime(0.08, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.04);
+                } else if (currentSound === 'retro') {
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(660, ctx.currentTime);
+                    osc.frequency.setValueAtTime(880, ctx.currentTime + 0.03);
+                    gain.gain.setValueAtTime(0.03, ctx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.005, ctx.currentTime + 0.07);
+                }
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start();
+                osc.stop(ctx.currentTime + 0.07);
+            } catch (e) {}
+        }
+
+        function changeSoundStyle(style) {
+            currentSound = style;
+            localStorage.setItem('bitunblocked_sound', style);
+            playClickSound();
+        }
+
+        // Kaomojis & Welcome
+        const kaomojis = [":3", ":/", ":D", ":)", "UwU"];
+        function getRandomKaomoji() {
+            return kaomojis[Math.floor(Math.random() * kaomojis.length)];
+        }
+
+        function updateWelcomeUI(name) {
+            const face = getRandomKaomoji();
+            const word = i18n[currentLang].welcome;
+            document.getElementById('welcome-message').textContent = `${word} ${name} ${face}`;
+            document.getElementById('current-user-display').textContent = name;
+        }
+
+        // Apply Language
+        function changeLanguage(lang) {
+            playClickSound();
+            currentLang = lang;
+            localStorage.setItem('bitunblocked_lang', lang);
+            applyLanguage();
+        }
+
+        function applyLanguage() {
+            const dict = i18n[currentLang] || i18n.en;
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+            document.getElementById('search-input').placeholder = currentLang === 'en' ? 'Search on Google...' : 'Pesquisar no Google...';
+            const savedName = localStorage.getItem('bitunblocked_username') || 'Guest';
+            updateWelcomeUI(savedName);
+            renderGamesList();
+        }
+
+        // Render Game Links with Visitor Counters
+        function getGameCounts() {
+            const raw = localStorage.getItem('bitunblocked_game_counts');
+            if (raw) return JSON.parse(raw);
+            // Default initial community counts
+            return { vicecity: 142, playcs: 318, territorial: 275, warshift: 94, poki: 410, crazygames: 289 };
+        }
+
+        function renderGamesList() {
+            const container = document.getElementById('game-links-container');
+            const counts = getGameCounts();
+            const visitLabel = i18n[currentLang].visits;
+            container.innerHTML = '';
+
+            communityGames.forEach(game => {
+                const count = counts[game.id] || 0;
+                const desc = currentLang === 'en' ? game.descEn : game.descPt;
+
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <div class="game-item-top">
+                        <span class="blue-link" onclick="launchGame('${game.id}', '${game.url}', '${game.name}')">
+                            ${game.name} <i data-lucide="arrow-right" size="15"></i>
+                        </span>
+                        <span class="view-badge">
+                            <i data-lucide="users" size="13"></i> ${count} ${visitLabel}
+                        </span>
+                    </div>
+                    <div class="game-desc">${desc}</div>
+                `;
+                container.appendChild(li);
+            });
+            lucide.createIcons();
+        }
+
+        function launchGame(id, url, name) {
+            const counts = getGameCounts();
+            counts[id] = (counts[id] || 0) + 1;
+            localStorage.setItem('bitunblocked_game_counts', JSON.stringify(counts));
+            renderGamesList();
+            loadSiteWithDelay(url, name);
+        }
+
+        // Initialization
+        window.addEventListener('load', () => {
+            const savedName = localStorage.getItem('bitunblocked_username');
+            const nameGate = document.getElementById('name-gate');
+            const patchModal = document.getElementById('patch-modal');
+            const lastVersionSeen = localStorage.getItem('bitunblocked_version');
+            const currentVersion = '3.0';
+
+            loadAllSettings();
+            renderPinnedSites();
+            loadNotepadContent();
+
+            if (savedName) {
+                updateWelcomeUI(savedName);
+                nameGate.classList.remove('active');
+                if (lastVersionSeen !== currentVersion) {
+                    document.getElementById('patch-title').textContent = `Hello ${savedName} :3`;
+                    patchModal.classList.add('active');
+                }
+            } else {
+                nameGate.classList.add('active');
+            }
+
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 900);
+        });
+
+        function saveInitialName(event) {
+            event.preventDefault();
+            playClickSound();
+            const name = document.getElementById('initial-name-input').value.trim();
+            if (name) {
+                localStorage.setItem('bitunblocked_username', name);
+                localStorage.setItem('bitunblocked_version', '3.0');
+                updateWelcomeUI(name);
+                document.getElementById('name-gate').classList.remove('active');
+                document.getElementById('patch-title').textContent = `Hello ${name} :3`;
+                document.getElementById('patch-modal').classList.add('active');
+            }
+        }
+
+        function closePatchModal() {
+            playClickSound();
+            localStorage.setItem('bitunblocked_version', '3.0');
+            document.getElementById('patch-modal').classList.remove('active');
+        }
+
+        // Delay Loader (2 to 5 seconds)
+        function loadSiteWithDelay(url, siteName) {
+            playClickSound();
+            const loader = document.getElementById('link-loader');
+            const prefix = currentLang === 'en' ? 'Loading' : 'Carregando';
+            document.getElementById('loading-url-title').textContent = `${prefix} ${siteName}... :3`;
+            loader.classList.add('active');
+
+            const randomDelay = Math.floor(Math.random() * 3000) + 2000;
+            setTimeout(() => {
+                loader.classList.remove('active');
+                window.location.href = url;
+            }, randomDelay);
+        }
+
+        function handleSearchSubmit(event) {
+            event.preventDefault();
+            const query = document.getElementById('search-input').value;
+            loadSiteWithDelay(`https://www.google.com/search?q=${encodeURIComponent(query)}`, 'Google Search');
+        }
+
+        // Personalization: Themes, Colors, Animations & Background Modes
+        function changeTheme(theme) {
+            playClickSound();
+            localStorage.setItem('bitunblocked_theme', theme);
+            applyTheme(theme);
+        }
+
+        function applyTheme(theme) {
+            let primary = '#ef4444', dark = '#991b1b', glow = 'rgba(239, 68, 68, 0.45)';
+            if (theme === 'purple') { primary = '#a855f7'; dark = '#6b21a8'; glow = 'rgba(168, 85, 247, 0.45)'; }
+            else if (theme === 'blue') { primary = '#3b82f6'; dark = '#1d4ed8'; glow = 'rgba(59, 130, 246, 0.45)'; }
+            else if (theme === 'pink') { primary = '#ec4899'; dark = '#be185d'; glow = 'rgba(236, 72, 153, 0.45)'; }
+
+            document.documentElement.style.setProperty('--primary', primary);
+            document.documentElement.style.setProperty('--dark-accent', dark);
+            document.documentElement.style.setProperty('--glow', glow);
+        }
+
+        function changeTextColor(color) {
+            playClickSound();
+            localStorage.setItem('bitunblocked_textcolor', color);
+            applyTextColor(color);
+        }
+
+        function applyTextColor(color) {
+            let col = '#f3f4f6';
+            if (color === 'black') col = '#111827';
+            else if (color === 'purple') col = '#c084fc';
+            else if (color === 'pink') col = '#f472b6';
+            else if (color === 'red') col = '#f87171';
+            else if (color === 'blue') col = '#60a5fa';
+            document.documentElement.style.setProperty('--text-main', col);
+        }
+
+        function changeAnimationStyle(style) {
+            playClickSound();
+            localStorage.setItem('bitunblocked_anim', style);
+            applyAnimationStyle(style);
+        }
+
+        function applyAnimationStyle(style) {
+            if (style === 'none') {
+                document.documentElement.style.setProperty('--anim-speed', '0s');
+                document.documentElement.style.setProperty('--anim-curve', 'linear');
+            } else if (style === 'bouncy') {
+                document.documentElement.style.setProperty('--anim-speed', '0.4s');
+                document.documentElement.style.setProperty('--anim-curve', 'cubic-bezier(0.34, 1.56, 0.64, 1)');
+            } else {
+                document.documentElement.style.setProperty('--anim-speed', '0.25s');
+                document.documentElement.style.setProperty('--anim-curve', 'cubic-bezier(0.4, 0, 0.2, 1)');
+            }
+        }
+
+        // Background Modes: Fire, Galaxy, Water, None, or Custom Image
+        function changeBgEffect(mode) {
+            playClickSound();
+            currentBgMode = mode;
+            localStorage.setItem('bitunblocked_bgmode', mode);
+            applyBgEffect(mode);
+        }
+
+        function applyBgEffect(mode) {
+            const canvas = document.getElementById('bg-canvas');
+            const customGroup = document.getElementById('custom-bg-group');
+            customGroup.style.display = mode === 'custom' ? 'block' : 'none';
+
+            if (mode === 'custom') {
+                canvas.style.display = 'none';
+                const savedImg = localStorage.getItem('bitunblocked_custom_bg');
+                if (savedImg) {
+                    document.body.style.backgroundImage = `url(${savedImg})`;
+                }
+            } else {
+                document.body.style.backgroundImage = 'none';
+                if (mode === 'none') {
+                    canvas.style.display = 'none';
+                } else {
+                    canvas.style.display = 'block';
+                    if (mode === 'galaxy') {
+                        canvas.style.background = 'radial-gradient(circle at 50% 50%, #150a29 0%, #050508 80%)';
+                    } else if (mode === 'water') {
+                        canvas.style.background = 'radial-gradient(circle at 50% 100%, #06283d 0%, #040b14 80%)';
+                    } else {
+                        canvas.style.background = 'radial-gradient(circle at 50% 100%, #1a0505 0%, #070709 75%)';
+                    }
+                    initParticles();
+                }
+            }
+        }
+
+        function handleCustomBgUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const dataUrl = e.target.result;
+                try {
+                    localStorage.setItem('bitunblocked_custom_bg', dataUrl);
+                } catch (err) {
+                    alert('Image is too large to save permanently, applied for this session.');
+                }
+                document.body.style.backgroundImage = `url(${dataUrl})`;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function loadAllSettings() {
+            const theme = localStorage.getItem('bitunblocked_theme') || 'red';
+            const color = localStorage.getItem('bitunblocked_textcolor') || 'white';
+            const anim = localStorage.getItem('bitunblocked_anim') || 'smooth';
+            const bgMode = localStorage.getItem('bitunblocked_bgmode') || 'fire';
+            const sound = localStorage.getItem('bitunblocked_sound') || 'laser';
+            const lang = localStorage.getItem('bitunblocked_lang') || 'en';
+
+            document.getElementById('theme-select').value = theme;
+            document.getElementById('text-color-select').value = color;
+            document.getElementById('anim-select').value = anim;
+            document.getElementById('bg-effect-select').value = bgMode;
+            document.getElementById('sound-select').value = sound;
+            document.getElementById('lang-select').value = lang;
+
+            currentSound = sound;
+            currentBgMode = bgMode;
+            currentLang = lang;
+
+            applyTheme(theme);
+            applyTextColor(color);
+            applyAnimationStyle(anim);
+            applyBgEffect(bgMode);
+            applyLanguage();
+        }
+
+        // Pinned Sites
+        function getPinnedSites() {
+            const data = localStorage.getItem('bitunblocked_pinned');
+            return data ? JSON.parse(data) : [];
+        }
+
+        function renderPinnedSites() {
+            const container = document.getElementById('pinned-list');
+            const sites = getPinnedSites();
+            container.innerHTML = '';
+
+            sites.forEach((site, index) => {
+                const wrapper = document.createElement('div');
+                wrapper.className = 'pinned-item';
+
+                const span = document.createElement('span');
+                span.style.display = 'inline-flex';
+                span.style.alignItems = 'center';
+                span.style.gap = '6px';
+                span.innerHTML = `<i data-lucide="globe" size="15" style="color:var(--primary)"></i> <span>${site.name}</span>`;
+                span.onclick = () => loadSiteWithDelay(site.url, site.name);
+
+                const delBtn = document.createElement('button');
+                delBtn.className = 'remove-pin';
+                delBtn.innerHTML = `<i data-lucide="x" size="14"></i>`;
+                delBtn.onclick = (e) => { e.stopPropagation(); removePinnedSite(index); };
+
+                wrapper.appendChild(span);
+                wrapper.appendChild(delBtn);
+                container.appendChild(wrapper);
+            });
+
+            const addBtn = document.createElement('button');
+            addBtn.className = 'add-pin-btn';
+            addBtn.innerHTML = `<i data-lucide="plus" size="20"></i>`;
+            addBtn.onclick = () => { playClickSound(); openModal('pin-modal'); };
+            container.appendChild(addBtn);
+
+            lucide.createIcons();
+        }
+
+        function addPinnedSite(event) {
+            event.preventDefault();
+            let url = document.getElementById('pin-url').value.trim();
+            let name = document.getElementById('pin-name').value.trim();
+            if (!url) return;
+            if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+            if (!name) {
+                try { name = new URL(url).hostname.replace('www.', ''); } catch { name = url; }
+            }
+            const sites = getPinnedSites();
+            sites.push({ name, url });
+            localStorage.setItem('bitunblocked_pinned', JSON.stringify(sites));
+            document.getElementById('pin-url').value = '';
+            document.getElementById('pin-name').value = '';
+            closeModal('pin-modal');
+            renderPinnedSites();
+        }
+
+        function removePinnedSite(index) {
+            playClickSound();
+            const sites = getPinnedSites();
+            sites.splice(index, 1);
+            localStorage.setItem('bitunblocked_pinned', JSON.stringify(sites));
+            renderPinnedSites();
+        }
+
+        // Notepad, Calculator, Stopwatch & Morse Code
+        function saveNotepad() {
+            localStorage.setItem('bitunblocked_notepad', document.getElementById('quick-notepad').value);
+        }
+        function loadNotepadContent() {
+            const saved = localStorage.getItem('bitunblocked_notepad');
+            if (saved) document.getElementById('quick-notepad').value = saved;
+        }
+
+        let calcVal = '';
+        function calcAppend(val) { playClickSound(); calcVal += val; document.getElementById('calc-screen').textContent = calcVal; }
+        function calcClear() { playClickSound(); calcVal = ''; document.getElementById('calc-screen').textContent = '0'; }
+        function calcCompute() {
+            playClickSound();
+            try {
+                calcVal = eval(calcVal).toString();
+                document.getElementById('calc-screen').textContent = calcVal;
+            } catch {
+                document.getElementById('calc-screen').textContent = 'Error';
+                calcVal = '';
+            }
+        }
+
+        let swInterval = null, swSeconds = 0;
+        function updateStopwatchUI() {
+            const hrs = String(Math.floor(swSeconds / 3600)).padStart(2, '0');
+            const mins = String(Math.floor((swSeconds % 3600) / 60)).padStart(2, '0');
+            const secs = String(swSeconds % 60).padStart(2, '0');
+            document.getElementById('stopwatch-display').textContent = `${hrs}:${mins}:${secs}`;
+        }
+        function startStopwatch() { playClickSound(); if (!swInterval) swInterval = setInterval(() => { swSeconds++; updateStopwatchUI(); }, 1000); }
+        function pauseStopwatch() { playClickSound(); clearInterval(swInterval); swInterval = null; }
+        function resetStopwatch() { playClickSound(); clearInterval(swInterval); swInterval = null; swSeconds = 0; updateStopwatchUI(); }
+
+        const morseMap = {
+            'a': '.-', 'b': '-...', 'c': '-.-.', 'd': '-..', 'e': '.', 'f': '..-.', 'g': '--.', 'h': '....',
+            'i': '..', 'j': '.---', 'k': '-.-', 'l': '.-..', 'm': '--', 'n': '-.', 'o': '---', 'p': '.--.',
+            'q': '--.-', 'r': '.-.', 's': '...', 't': '-', 'u': '..-', 'v': '...-', 'w': '.--', 'x': '-..-',
+            'y': '-.--', 'z': '--..', '1': '.----', '2': '..---', '3': '...--', '4': '....-', '5': '.....',
+            '6': '-....', '7': '--...', '8': '---..', '9': '----.', '0': '-----', ' ': '/'
+        };
+        function convertMorse() {
+            const txt = document.getElementById('morse-input').value.toLowerCase();
+            let res = '';
+            for (let char of txt) res += (morseMap[char] || char) + ' ';
+            document.getElementById('morse-output').textContent = res.trim() || '- . - . - .';
+        }
+
+        // Account & Modals
+        function handleLogin(event) {
+            event.preventDefault();
+            playClickSound();
+            const username = document.getElementById('login-username').value.trim();
+            if (username) {
+                localStorage.setItem('bitunblocked_username', username);
+                updateWelcomeUI(username);
+                document.getElementById('login-username').value = '';
+                document.getElementById('login-password').value = '';
+                closeModal('settings-modal');
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('bitunblocked_username');
+            closeModal('settings-modal');
+            document.getElementById('initial-name-input').value = '';
+            document.getElementById('name-gate').classList.add('active');
+        }
+
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+        function closeOnOutside(event, id) { if (event.target.id === id) closeModal(id); }
+
+        function switchTab(group, targetId, btnElement) {
+            const modalBox = btnElement.closest('.modal-box');
+            modalBox.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            modalBox.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            btnElement.classList.add('active');
+            document.getElementById(targetId).classList.add('active');
+            lucide.createIcons();
+        }
+
+        function dismissCookies() {
+            playClickSound();
+            const banner = document.getElementById('cookie-banner');
+            banner.style.opacity = '0';
+            setTimeout(() => { banner.style.display = 'none'; }, 300);
+        }
+
+        // Multi-Mode Canvas Particles (Fire, Galaxy, Water)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class BgParticle {
+            constructor() { this.reset(true); }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                if (currentBgMode === 'galaxy') {
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 2.2 + 0.5;
+                    this.speedY = (Math.random() - 0.5) * 0.25;
+                    this.speedX = (Math.random() - 0.5) * 0.25;
+                    this.alpha = Math.random() * 0.9 + 0.1;
+                    const starColors = ['#ffffff', '#c084fc', '#60a5fa', '#f472b6'];
+                    this.color = starColors[Math.floor(Math.random() * starColors.length)];
+                } else if (currentBgMode === 'water') {
+                    this.y = initial ? Math.random() * canvas.height : canvas.height + 20;
+                    this.size = Math.random() * 6 + 2;
+                    this.speedY = Math.random() * 1.6 + 0.6;
+                    this.speedX = (Math.random() - 0.5) * 0.8;
+                    this.alpha = Math.random() * 0.5 + 0.15;
+                    this.color = '#38bdf8';
+                } else {
+                    // Fire Embers
+                    this.y = initial ? Math.random() * canvas.height : canvas.height + 30;
+                    this.size = Math.random() * 4.5 + 1;
+                    this.speedY = Math.random() * 2.5 + 1;
+                    this.speedX = (Math.random() - 0.5) * 1.5;
+                    this.alpha = Math.random() * 0.8 + 0.2;
+                    this.color = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ef4444';
+                }
+            }
+            update() {
+                if (currentBgMode === 'galaxy') {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.alpha += (Math.random() - 0.5) * 0.04;
+                    if (this.alpha < 0.1) this.alpha = 0.1;
+                    if (this.alpha > 1) this.alpha = 1;
+                    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) this.reset();
+                } else if (currentBgMode === 'water') {
+                    this.y -= this.speedY;
+                    this.x += Math.sin(this.y * 0.03) * 0.7;
+                    if (this.y < -15) this.reset();
+                } else {
+                    this.y -= this.speedY;
+                    this.x += this.speedX + Math.sin(this.y * 0.025) * 0.6;
+                    this.alpha -= 0.0025;
+                    if (this.y < -10 || this.alpha <= 0) this.reset();
+                }
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.alpha;
+                if (currentBgMode === 'water') {
+                    ctx.strokeStyle = this.color;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = currentBgMode === 'fire'
+                        ? (getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#ef4444')
+                        : this.color;
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = ctx.fillStyle;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = currentBgMode === 'galaxy' ? 130 : 85;
+            for (let i = 0; i < count; i++) particles.push(new BgParticle());
+        }
+        initParticles();
+
+        function animateBg() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            if (currentBgMode !== 'none' && currentBgMode !== 'custom') {
+                particles.forEach(p => { p.update(); p.draw(); });
+            }
+            requestAnimationFrame(animateBg);
+        }
+        animateBg();
+    </script>
+</body>
+</html>
